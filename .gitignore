@@ -81,3 +81,7 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Local vector database persistence
+/portfolio-ai-api/data/vector_db/**/data_level0.bin
+/portfolio-ai-api/data/vector_db/chroma.sqlite3
