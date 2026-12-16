@@ -89,16 +89,14 @@ export default function Chat() {
             <p className="mt-2 flex items-center gap-2 text-xs text-zinc-500">
               <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500"></span>
               {readiness.status === "retrying"
-                ? `Still waking up AI assistant... Attempt ${readiness.attempt} of ${readiness.maxAttempts}.`
-                : readiness.status === "checking"
-                  ? `Waking up AI assistant... Attempt ${readiness.attempt} of ${readiness.maxAttempts}.`
-                  : "Waking up AI assistant... This may take a little while."}
+                ? "Connecting to the assistant..."
+                : "Preparing the assistant..."}
             </p>
           )}
 
           {backendError && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-red-400">
-              <p>AI assistant is currently unavailable.</p>
+              <p>Unable to connect to the assistant. Please try again.</p>
               <button
                 type="button"
                 onClick={() => void retryBackendWarmup()}
