@@ -9,34 +9,16 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 
-from src.rag.embeddings import get_embedding_model
-
-from src.config import TOP_K, VECTOR_DB_PATH
+from src.config import TOP_K
 
 
-def load_vector_store() -> Chroma:
-    """
-    Load the existing Chroma vector database.
-
-    Returns:
-        Chroma vector store.
-    """
-
-    return Chroma(
-        persist_directory=VECTOR_DB_PATH,
-        embedding_function=get_embedding_model(),
-    )
-
-
-def create_retriever() -> BaseRetriever:
+def create_retriever(vector_store: Chroma) -> BaseRetriever:
     """
     Create a retriever from the vector store.
 
     Returns:
         Configured LangChain retriever.
     """
-
-    vector_store = load_vector_store()
 
     return vector_store.as_retriever(
         search_type="similarity",
@@ -46,7 +28,7 @@ def create_retriever() -> BaseRetriever:
     )
 
 
-def retrieve(question: str) -> list[Document]:
+def retrieve(question: str, retriever: BaseRetriever) -> list[Document]:
     """
     Retrieve the most relevant document chunks for a user question.
 
@@ -57,8 +39,6 @@ def retrieve(question: str) -> list[Document]:
         List of retrieved documents.
     """
 
-    retriever = create_retriever()
-
     return retriever.invoke(question)
 
 
@@ -67,7 +47,11 @@ if __name__ == "__main__":
 
     question = input("Question: ")
 
-    documents = retrieve(question)
+    from src.rag.embeddings import get_embedding_model
+    from src.rag.vector_store import load_or_create_vector_store
+
+    vector_store = load_or_create_vector_store(get_embedding_model())
+    documents = retrieve(question, create_retriever(vector_store))
 
     print(f"\nRetrieved {len(documents)} chunks.\n")
 

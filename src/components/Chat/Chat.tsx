@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-import { askPortfolioAI, wakeUpAPI } from "../../lib/api";
+import {
+  askPortfolioAI,
+  getBackendReadiness,
+  retryBackendWarmup,
+  startBackendWarmup,
+  subscribeToBackendReadiness,
+} from "../../lib/api";
 
 import ChatInput from "./ChatInput";
 import ChatMessages, { Message } from "./ChatMessages";
@@ -10,21 +16,18 @@ import ChatMessages, { Message } from "./ChatMessages";
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [backendError, setBackendError] = useState(false);
-  const [isBackendReady, setIsBackendReady] = useState(false);
+  const readiness = useSyncExternalStore(
+    subscribeToBackendReadiness,
+    getBackendReadiness,
+    getBackendReadiness,
+  );
+  const isBackendReady = readiness.status === "ready";
+  const backendError = readiness.status === "unavailable";
 
   useEffect(() => {
-    async function wakeUp() {
-      try {
-        await wakeUpAPI();
-        setIsBackendReady(true);
-      } catch (error) {
-        console.error("Failed to wake up API:", error);
-        setBackendError(true);
-      }
-    }
-
-    void wakeUp();
+    // The app entry point already started this request. The coordinator makes
+    // this safe if StrictMode or a later mount calls it again.
+    void startBackendWarmup();
   }, []);
 
   async function handleSendMessage(question: string) {
@@ -85,14 +88,25 @@ export default function Chat() {
           {!isBackendReady && !backendError && (
             <p className="mt-2 flex items-center gap-2 text-xs text-zinc-500">
               <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500"></span>
-              Waking up AI assistant... This may take up to a minute. ⚠️
+              {readiness.status === "retrying"
+                ? `Still waking up AI assistant... Attempt ${readiness.attempt} of ${readiness.maxAttempts}.`
+                : readiness.status === "checking"
+                  ? `Waking up AI assistant... Attempt ${readiness.attempt} of ${readiness.maxAttempts}.`
+                  : "Waking up AI assistant... This may take a little while."}
             </p>
           )}
 
           {backendError && (
-            <p className="mt-2 text-xs text-red-400">
-              AI assistant is currently unavailable. Please try again later.
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-red-400">
+              <p>AI assistant is currently unavailable.</p>
+              <button
+                type="button"
+                onClick={() => void retryBackendWarmup()}
+                className="text-blue-400 underline underline-offset-2 transition hover:text-blue-300"
+              >
+                Try again
+              </button>
+            </div>
           )}
         </div>
 

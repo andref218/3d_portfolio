@@ -1,8 +1,6 @@
 """
 Embedding model configuration.
 """
-#Keeping it here temporarily for reference, but we are now using OpenRouter embeddings instead of HuggingFace embeddings.
-#from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_openai import OpenAIEmbeddings
 
 from src.config import (

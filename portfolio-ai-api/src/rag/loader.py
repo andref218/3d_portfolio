@@ -1,9 +1,10 @@
 from pathlib import Path
 
 from langchain_core.documents import Document
+from src.config import API_ROOT
 
 
-KNOWLEDGE_BASE_PATH = Path("data/knowledge")
+KNOWLEDGE_BASE_PATH = API_ROOT / "data/knowledge"
 
 
 def load_documents() -> list[Document]:

@@ -240,11 +240,12 @@ React Portfolio
 
 #### `GET /health`
 
-Health check endpoint used by the frontend to wake up the backend when the Render instance is sleeping.
+Readiness check used by the frontend to wake up the backend when the Render instance is sleeping. It returns `200` only after the shared RAG clients and Chroma index are ready.
 
 ```json
 {
-  "status": "ok"
+  "status": "ok",
+  "ready": true
 }
 ```
 
@@ -299,6 +300,10 @@ The React/Vite portfolio is deployed using **GitHub Pages**.
 The FastAPI RAG backend is deployed using **Render**.
 
 Because the backend runs on a free Render instance, it can enter a sleep state after periods of inactivity.
+
+The Chroma index is stored at `VECTOR_DB_PATH` (default: `portfolio-ai-api/data/vector_db`). On startup, the backend reuses a complete index and rebuilds it from `data/knowledge/` when it is missing, incomplete, out of date, or unreadable. Rebuilding requires a working OpenRouter embeddings connection.
+
+Render's local filesystem is ephemeral across redeploys and service restarts. To keep the Chroma index between deployments, attach a Render persistent disk and set `VECTOR_DB_PATH` to a directory on its mount path (for example, `/var/data/vector_db` when the disk is mounted at `/var/data`). Without a persistent disk, the backend still recovers automatically, but must re-embed the knowledge base after a fresh instance starts.
 
 To improve the first-request experience, the frontend automatically calls:
 

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
@@ -12,13 +11,8 @@ import Contact from "./sections/Contact";
 import Footer from "./sections/Footer";
 import About from "./sections/About";
 import PortfolioAI from "./sections/PortfolioAssistantAI";
-import { wakeUpAPI } from "./lib/api";
 
 function App() {
-  useEffect(() => {
-    wakeUpAPI();
-  }, []);
-
   useGSAP(() => {
     // Ambient background movement
     gsap.to(".ambient-glow-1", {

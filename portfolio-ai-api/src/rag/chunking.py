@@ -12,12 +12,14 @@ HEADERS_TO_SPLIT_ON = [
     ("##", "h2"),
     ("###", "h3"),
 ]
+CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 200
 
 
 def chunk_documents(
     documents: list[Document],
-    chunk_size: int = 1000,
-    chunk_overlap: int = 200,
+    chunk_size: int = CHUNK_SIZE,
+    chunk_overlap: int = CHUNK_OVERLAP,
 ) -> list[Document]:
     """
     Split Markdown documents into semantically meaningful chunks.
