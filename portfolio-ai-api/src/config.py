@@ -1,7 +1,15 @@
 from dotenv import load_dotenv
 from os import getenv
+from pathlib import Path
 
 load_dotenv()
+
+API_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _resolve_data_path(value: str) -> Path:
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else API_ROOT / path
 
 # Embeddings
 
@@ -15,7 +23,7 @@ EMBEDDING_MODEL = getenv(
 
 # Vector Database
 
-VECTOR_DB_PATH = "data/vector_db"
+VECTOR_DB_PATH = _resolve_data_path(getenv("VECTOR_DB_PATH", "data/vector_db"))
 
 # Retrieval
 

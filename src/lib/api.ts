@@ -1,8 +1,18 @@
+import { createBackendReadiness } from "./backendReadiness.js";
+
 /**
  * API client for communicating with the Portfolio AI backend.
  */
 
 const API_URL = import.meta.env.VITE_API_URL;
+const backendReadiness = createBackendReadiness({
+  healthUrl: `${API_URL}/health`,
+});
+
+export const getBackendReadiness = backendReadiness.getSnapshot;
+export const retryBackendWarmup = backendReadiness.retry;
+export const startBackendWarmup = backendReadiness.start;
+export const subscribeToBackendReadiness = backendReadiness.subscribe;
 
 export interface ChatRequest {
   question: string;
@@ -10,15 +20,6 @@ export interface ChatRequest {
 
 export interface ChatResponse {
   answer: string;
-}
-
-export async function wakeUpAPI(): Promise<void> {
-  try {
-    await fetch(`${API_URL}/health`);
-  } catch {
-    // The request is only used to wake up the Render instance.
-    // If it fails, the normal chat request will still be attempted later.
-  }
 }
 
 export async function askPortfolioAI(question: string): Promise<string> {
